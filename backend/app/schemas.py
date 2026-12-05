@@ -29,3 +29,25 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class HandoverIssuePayload(BaseModel):
+    values: dict[str, Any] = Field(default_factory=dict)
+
+
+class ClaimPayload(BaseModel):
+    team: str
+    claim_time: str
+
+
+class CheckinRequestPayload(BaseModel):
+    request_time: str
+    remark: str | None = None
+
+
+class InspectionSupplementPayload(BaseModel):
+    inspection_id: int
+    team: str
+    signer: str
+    finish_time: str
+    result: str

@@ -6,6 +6,10 @@ from typing import Any
 from app.store import store
 
 
+class DomainValidationError(Exception):
+    """领域规则校验失败：路由层翻译成 ok=False 的操作回执，而不是缺字段提示。"""
+
+
 class BaseModuleService:
     MODULE = ""
     ENTITY = ""

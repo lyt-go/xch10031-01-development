@@ -26,6 +26,9 @@ MODULE_LABELS = {
     "violate_record": "违规记录",
     "volunteer_team": "志愿者队伍",
     "propaganda_camp": "宣传行动",
+    "relief_handover": "换防办理",
+    "site_inspection": "现场检查",
+    "duty_checkin": "值守签到",
 }
 
 # 跨模块数据链路定义

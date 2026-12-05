@@ -56,6 +56,9 @@ npm run dev
 | 值守记录 | `duty_watch` | 值班日志 | 值班人员、值守塔台、班次时段 |
 | 火情报告 | `fire_report` | 火情档案 | 发现时间、火点位置、火势描述 |
 | 扑救调度 | `dispatch_order` | 调度指令 | 关联火情、调度队伍、调度人数 |
+| 换防办理 | `relief_handover` | 换防交接单 | 交接单号、负责区段、交班/接班队伍、接班时段、未交回检查 |
+| 现场检查 | `site_inspection` | 现场检查 | 检查编号、负责区段、负责队伍、开始/结束时间、检查结果 |
+| 值守签到 | `duty_checkin` | 签到资格 | 关联火情、负责区段、接班时段、值守队伍、交接单号 |
 | 隔离带开设 | `fireline_build` | 开设记录 | 关联火情、开设位置、隔离带宽度 |
 | 装备使用 | `equipment_use` | 装备档案 | 装备名称、装备类型、存放地点 |
 | 航空巡护 | `aerial_patrol` | 飞行任务 | 任务编号、巡护区域、飞行路线 |
@@ -71,7 +74,26 @@ npm run dev
 
 ## 约定
 
-- 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。
+- 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由；换防办理使用专用工作台 `frontend/src/views/ReliefWorkbench.vue`。
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 换防办理工作流
+
+换防交接单（`relief_handover`）承载指挥席到接班巡护队的区段与时段移交，配套现场检查
+（`site_inspection`）和值守签到（`duty_checkin`）两个台账，工作流接口在
+`app/routers/relief.py`：
+
+```text
+指挥席下达交接单（校验两队均已到场、同区段同时段不重复换防）
+  → 接班队领取（POST /api/relief/handovers/{id}/claim，对同一队伍幂等）
+  → 领取失败可查回（GET .../claim），重试不重复领用同一时段
+  → 后队凭单申请现场签到资格（POST .../checkin，同一火点+区段+接班时段只允许一支值守队）
+  → 前队用旧检查号补报跨交接的检查结果（POST .../inspections/supplement，归属始终留在原队）
+  → 交接复核（GET .../review）确认 09:40–10:15 检查与实际分工
+  → 复核通过且旧检查全部交回后确认完成（POST .../complete）
+```
+
+关键不变量：未交回的旧检查必须仍有一位能签完结果的原队负责人；跨交接时段不能让两队各自
+登记为完整检查，检查结果也不会丢在交班之间；前队已完成的报到和区段记录始终留在原队名下。

@@ -706,3 +706,160 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
   '备注说明': '对应FR-002过火区域恢复',
   '_cross_refs': {'rehab_plan': [3], 'burn_area': [3]}}]
 }
+
+
+# 北坡换防场景：前队已到场且 09:40 开始的现场检查尚未完成，
+# 指挥席 10 时下达换防交接单，由后队领取后用自己的报到入口接手下一时段。
+SEED_RELIEF_SCENARIO = {
+    "patrol_team_extra": [
+        {
+            'id': 4,
+            'status': '执勤中',
+            'pending': False,
+            'abnormal': False,
+            '队伍编号': 'PATR-0004',
+            '所属林区': '北山林区',
+            '队伍人数': '10人',
+            '装备情况': '灭火拖把、背负式水枪',
+            '通讯方式': '对讲机',
+            '队长': '马守北',
+            '组建日期': '2026-09-01',
+            '备注说明': '北坡前队，09:40起在北坡区段现场检查',
+            '_cross_refs': {'dispatch_order': [4]},
+        },
+        {
+            'id': 5,
+            'status': '休整中',
+            'pending': True,
+            'abnormal': False,
+            '队伍编号': 'PATR-0005',
+            '所属林区': '北山林区',
+            '队伍人数': '10人',
+            '装备情况': '风力灭火机2台、急救包',
+            '通讯方式': '卫星电话',
+            '队长': '周接班',
+            '组建日期': '2026-09-02',
+            '备注说明': '北坡接班后队，等待领取10时换防交接单',
+            '_cross_refs': {'dispatch_order': [5]},
+        },
+    ],
+    "dispatch_order_extra": [
+        {
+            'id': 4,
+            'status': '已到达',
+            'pending': False,
+            'abnormal': False,
+            '关联火情': 'FR-004（北坡火情）',
+            '调度队伍': 'PATR-0004 北坡前队',
+            '调度人数': '10人',
+            '携带装备': '灭火拖把10把、水枪4套',
+            '出发时间': '2026-12-05 08:50',
+            '到达时间': '2026-12-05 09:20',
+            '指挥长': '马守北',
+            '备注说明': '北坡区段前队已到场，负责09:40开始的现场检查',
+            '_cross_refs': {'fire_report': [4], 'patrol_team': [4]},
+        },
+        {
+            'id': 5,
+            'status': '已到达',
+            'pending': False,
+            'abnormal': False,
+            '关联火情': 'FR-004（北坡火情）',
+            '调度队伍': 'PATR-0005 北坡后队',
+            '调度人数': '10人',
+            '携带装备': '风力灭火机2台、急救包2个',
+            '出发时间': '2026-12-05 09:10',
+            '到达时间': '2026-12-05 09:45',
+            '指挥长': '周接班',
+            '备注说明': '北坡区段接班后队已到场，等待10时换防',
+            '_cross_refs': {'fire_report': [4], 'patrol_team': [5]},
+        },
+    ],
+    "duty_watch_extra": [
+        {
+            'id': 4,
+            'status': '值班中',
+            'pending': True,
+            'abnormal': False,
+            '值班人员': '马守北',
+            '值守塔台': '北坡现场值守点',
+            '班次时段': '2026-12-05 08:00-10:00',
+            '能见度': '好（15km）',
+            '异常情况': '北坡东线烟点复查中',
+            '接班人员': '周接班',
+            '值班日期': '2026-12-05',
+            '备注说明': '前队已完成的报到与区段记录，留在原队名下',
+            '_cross_refs': {'patrol_team': [4]},
+        },
+    ],
+    "fire_report_extra": [
+        {
+            'id': 4,
+            'status': '已确认',
+            'pending': False,
+            'abnormal': False,
+            '发现时间': '2026-12-05 08:40',
+            '火点位置': '北山林区北坡（E116.40, N39.95）',
+            '火势描述': '地表火，沿坡向缓慢蔓延',
+            '过火面积': '约2公顷',
+            '蔓延方向': '由东向西',
+            '报告人': '北坡瞭望点',
+            '接报时间': '2026-12-05 08:45',
+            '备注说明': '北坡换防演练火点',
+            '_cross_refs': {'dispatch_order': [4, 5]},
+        },
+    ],
+}
+
+
+SEED_ROWS["patrol_team"].extend(SEED_RELIEF_SCENARIO["patrol_team_extra"])
+SEED_ROWS["dispatch_order"].extend(SEED_RELIEF_SCENARIO["dispatch_order_extra"])
+SEED_ROWS["duty_watch"].extend(SEED_RELIEF_SCENARIO["duty_watch_extra"])
+SEED_ROWS["fire_report"].extend(SEED_RELIEF_SCENARIO["fire_report_extra"])
+
+SEED_ROWS["site_inspection"] = [
+    {
+        'id': 1,
+        'status': '检查中',
+        'pending': True,
+        'abnormal': False,
+        '检查编号': 'SITE-20261205-01',
+        '关联火情': 'FR-004（北坡火情）',
+        '负责区段': '北坡东线区段',
+        '负责队伍': 'PATR-0004 北坡前队',
+        '检查负责人': '马守北',
+        '开始时间': '2026-12-05 09:40',
+        '计划结束': '2026-12-05 10:10',
+        '实际结束': '',
+        '检查结果': '',
+        '备注说明': '北坡换防时旧队从09:40开始的现场检查，跨过10:00仍未完成，须做到10:15',
+        '_cross_refs': {'dispatch_order': [4], 'patrol_team': [4], 'relief_handover': [1]},
+    },
+]
+
+SEED_ROWS["relief_handover"] = [
+    {
+        'id': 1,
+        'status': '待领取',
+        'pending': True,
+        'abnormal': False,
+        '交接单号': 'REL-20261205-1000',
+        '关联火情': 'FR-004（北坡火情）',
+        '负责区段': '北坡东线区段',
+        '交班队伍': 'PATR-0004 北坡前队',
+        '接班队伍': 'PATR-0005 北坡后队',
+        '接班时段': '2026-12-05 10:00-12:00',
+        '下达时间': '2026-12-05 09:55',
+        '领取时间': '',
+        '未交回检查': 'SITE-20261205-01（PATR-0004 北坡前队，2026-12-05 09:40起）',
+        '交接状态': '待领取',
+        '备注说明': '10时换防交接单：负责区段与接班时段交给后队，旧检查仍由前队签完',
+        '_cross_refs': {
+            'dispatch_order': [4, 5],
+            'patrol_team': [4, 5],
+            'site_inspection': [1],
+        },
+    },
+]
+
+SEED_ROWS["duty_checkin"] = []

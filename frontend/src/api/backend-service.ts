@@ -68,3 +68,69 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+// ----- 换防办理工作流：领取/查回、签到资格、旧检查补报、交接复核 -----
+
+export type HandoverClaim = {
+  team: string
+  claim_time: string
+}
+
+export type CheckinRequestBody = {
+  request_time: string
+  remark?: string
+}
+
+export type SupplementBody = {
+  inspection_id: number
+  team: string
+  signer: string
+  finish_time: string
+  result: string
+}
+
+async function postRelief<T>(path: string, body: unknown): Promise<T> {
+  const response = await request(path, { method: 'POST', body: JSON.stringify(body) })
+  return await response.json()
+}
+
+export function claimHandover(id: number, body: HandoverClaim): Promise<ActionResult> {
+  return postRelief(`/api/relief/handovers/${id}/claim`, body)
+}
+
+export async function queryClaim(id: number, team: string): Promise<ActionResult> {
+  const query = new URLSearchParams({ team })
+  const response = await request(`/api/relief/handovers/${id}/claim?${query}`)
+  return await response.json()
+}
+
+export function requestCheckin(id: number, body: CheckinRequestBody): Promise<ActionResult> {
+  return postRelief(`/api/relief/handovers/${id}/checkin`, body)
+}
+
+export function supplementInspection(id: number, body: SupplementBody): Promise<ActionResult> {
+  return postRelief(`/api/relief/handovers/${id}/inspections/supplement`, body)
+}
+
+export function completeHandover(id: number): Promise<ActionResult> {
+  return postRelief(`/api/relief/handovers/${id}/complete`, {})
+}
+
+export type ReviewCheck = { item: string; pass: boolean; detail: string }
+
+export type HandoverReview = {
+  ok: boolean
+  message: string
+  handover: EntryRow
+  inspections: EntryRow[]
+  checkins: EntryRow[]
+  open_inspections: EntryRow[]
+  checks: ReviewCheck[]
+  can_complete: boolean
+}
+
+export async function reviewHandover(id: number): Promise<HandoverReview> {
+  const response = await request(`/api/relief/handovers/${id}/review`)
+  if (!response.ok) throw new Error('交接复核读取失败')
+  return await response.json()
+}
